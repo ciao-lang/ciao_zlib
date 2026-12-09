@@ -4,10 +4,10 @@
 
 :- use_module(ciao_zlib(zlib)).
 :- use_module(ciao_zlib(zip_write)).
-:- use_module(engine(stream_basic), [open/3, close/1]).
+:- use_module(engine(stream_basic), [open/4, close/1]).
 :- use_module(library(lists), [length/2, append/3]).
 :- use_module(library(system), [mktemp_in_tmp/2, delete_file/1]).
-:- use_module(library(stream_utils), [string_to_file/2, file_to_string/2]).
+:- use_module(library(stream_utils), [string_to_file/2, file_to_bytes/2]).
 
 % ---------------------------------------------------------------------------
 % zlib
@@ -20,10 +20,10 @@ deflate_string(Cs, Method, Crc, USize, CSize, Data) :-
     string_to_file(Cs, F),
     zlib_deflate_file(F, 9, Method, Crc, USize, CSize, B),
     mktemp_in_tmp('zlibtestXXXXXX', G),
-    open(G, write, S),
+    open(G, write, S, [type(binary)]),
     zlib_write_buf(B, S),
     close(S),
-    file_to_string(G, Data),
+    file_to_bytes(G, Data),
     delete_file(F),
     delete_file(G).
 
@@ -62,7 +62,7 @@ zip_bytes(Bytes) :-
     string_to_file("ab", F),
     mktemp_in_tmp('zipwtestXXXXXX', Z),
     zip_write(Z, ['e'-empty, 'a'-file(F)]),
-    file_to_string(Z, Bytes),
+    file_to_bytes(Z, Bytes),
     delete_file(F),
     delete_file(Z).
 
