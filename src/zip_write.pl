@@ -11,7 +11,7 @@
    65534 entries and sizes below 4 GB.  Entry names are relative paths
    in ASCII.").
 
-:- use_module(engine(stream_basic), [open/3, close/1]).
+:- use_module(engine(stream_basic), [open/4, close/1]).
 :- use_module(engine(io_basic), [put_byte/2]).
 :- use_module(library(lists), [length/2]).
 :- use_module(ciao_zlib(zlib), [zlib_deflate_file/7, zlib_write_buf/2, zlib_free_buf/1]).
@@ -27,7 +27,7 @@ zip_write(File, Entries) :-
     ( N < 65535 -> true
     ; throw(error(too_many_entries(N), zip_write/2))
     ),
-    open(File, write, S),
+    open(File, write, S, [type(binary)]),
     catch(zip_write_(Entries, S), E, (close(S), throw(E))),
     close(S).
 
